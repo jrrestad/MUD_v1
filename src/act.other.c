@@ -36,6 +36,7 @@ extern int track_through_doors;
 
 /* extern procedures */
 void list_skills(struct char_data *ch);
+void list_spells(struct char_data *ch);
 void appear(struct char_data *ch);
 void write_aliases(struct char_data *ch);
 void perform_immort_vis(struct char_data *ch);
@@ -326,7 +327,21 @@ ACMD(do_practice)
     list_skills(ch);
 }
 
+ACMD(do_spells)
+{
+  if (IS_NPC(ch))
+    return;
 
+  list_spells(ch);
+}
+
+ACMD(do_skills)
+{
+  if (IS_NPC(ch))
+    return;
+
+  list_skills(ch);
+}
 
 ACMD(do_visible)
 {

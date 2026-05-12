@@ -10,6 +10,7 @@
 
 #define KNRM  "\x1B[0m"
 #define KRED  "\x1B[31m"
+#define KLRD  "\x1B[1;31m"
 #define KGRN  "\x1B[32m"
 #define KYEL  "\x1B[33m"
 #define KBLU  "\x1B[34m"
@@ -28,6 +29,7 @@
 #define clr(ch,lvl) (_clrlevel(ch) >= (lvl))
 #define CCNRM(ch,lvl)  (clr((ch),(lvl))?KNRM:KNUL)
 #define CCRED(ch,lvl)  (clr((ch),(lvl))?KRED:KNUL)
+#define CCLRED(ch,lvl) (clr((ch),(lvl))?KLRD:KNUL)
 #define CCGRN(ch,lvl)  (clr((ch),(lvl))?KGRN:KNUL)
 #define CCYEL(ch,lvl)  (clr((ch),(lvl))?KYEL:KNUL)
 #define CCBLU(ch,lvl)  (clr((ch),(lvl))?KBLU:KNUL)

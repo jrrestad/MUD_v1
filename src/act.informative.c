@@ -37,6 +37,7 @@ extern char *immlist;
 extern char *policies;
 extern char *handbook;
 extern char *class_abbrevs[];
+extern const char *pc_class_types[];
 
 /* extern functions */
 ACMD(do_action);
@@ -170,7 +171,15 @@ void list_obj_to_char(struct obj_data *list, struct char_data *ch, int mode, int
 
   for (i = list; i; i = i->next_content) {
     if (CAN_SEE_OBJ(ch, i)) {
+      if (IS_CORPSE(i) && clr(ch, C_NRM))
+        send_to_char(ch, "%s", CCLRED(ch, C_NRM));
+      else if (clr(ch, C_NRM))
+        send_to_char(ch, "%s", CCGRN(ch, C_NRM));
+
       show_obj_to_char(i, ch, mode);
+
+      if (clr(ch, C_NRM))
+        send_to_char(ch, "%s", CCNRM(ch, C_NRM));
       found = TRUE;
     }
   }
@@ -270,14 +279,17 @@ void list_one_char(struct char_data *i, struct char_data *ch)
   };
 
   if (IS_NPC(i) && i->player.long_descr && GET_POS(i) == GET_DEFAULT_POS(i)) {
+    if (clr(ch, C_NRM))
+      send_to_char(ch, "%s", CCLRED(ch, C_NRM));
+
     if (AFF_FLAGGED(i, AFF_INVISIBLE))
       send_to_char(ch, "*");
 
     if (AFF_FLAGGED(ch, AFF_DETECT_ALIGN)) {
       if (IS_EVIL(i))
-	send_to_char(ch, "(Red Aura) ");
+        send_to_char(ch, "(Red Aura) ");
       else if (IS_GOOD(i))
-	send_to_char(ch, "(Blue Aura) ");
+        send_to_char(ch, "(Blue Aura) ");
     }
     send_to_char(ch, "%s", i->player.long_descr);
 
@@ -286,13 +298,16 @@ void list_one_char(struct char_data *i, struct char_data *ch)
     if (AFF_FLAGGED(i, AFF_BLIND))
       act("...$e is groping around blindly!", FALSE, i, 0, ch, TO_VICT);
 
+    if (clr(ch, C_NRM))
+      send_to_char(ch, "%s", CCNRM(ch, C_NRM));
     return;
   }
 
-  if (IS_NPC(i))
+  if (IS_NPC(i)) {
+    if (clr(ch, C_NRM))
+      send_to_char(ch, "%s", CCLRED(ch, C_NRM));
     send_to_char(ch, "%c%s", UPPER(*i->player.short_descr), i->player.short_descr + 1);
-  else
-    send_to_char(ch, "%s %s", i->player.name, GET_TITLE(i));
+  } else
 
   if (AFF_FLAGGED(i, AFF_INVISIBLE))
     send_to_char(ch, " (invisible)");
@@ -434,9 +449,7 @@ void look_at_room(struct char_data *ch, int ignore_brief)
     do_auto_exits(ch);
 
   /* now list characters & objects */
-  send_to_char(ch, "%s", CCGRN(ch, C_NRM));
   list_obj_to_char(world[IN_ROOM(ch)].contents, ch, SHOW_OBJ_LONG, FALSE);
-  send_to_char(ch, "%s", CCYEL(ch, C_NRM));
   list_char_to_char(world[IN_ROOM(ch)].people, ch);
   send_to_char(ch, "%s", CCNRM(ch, C_NRM));
 }
@@ -546,7 +559,7 @@ void look_at_target(struct char_data *ch, char *arg)
     return;
 
   if (!*arg) {
-    send_to_char(ch, "Look at what?\r\n");
+    send_to_char(ch, "Look at whatttt?\r\n");
     return;
   }
 
@@ -624,7 +637,7 @@ ACMD(do_look)
   if (GET_POS(ch) < POS_SLEEPING)
     send_to_char(ch, "You can't see anything but stars!\r\n");
   else if (AFF_FLAGGED(ch, AFF_BLIND))
-    send_to_char(ch, "You can't see a damned thing, you're blind!\r\n");
+    send_to_char(ch, "You can't see a damned thing, you're blind!!!!!!!!!!!!!!\r\n");
   else if (IS_DARK(IN_ROOM(ch)) && !CAN_SEE_IN_DARK(ch)) {
     send_to_char(ch, "It is pitch black...\r\n");
     list_char_to_char(world[IN_ROOM(ch)].people, ch);	/* glowing red eyes */
@@ -635,7 +648,7 @@ ACMD(do_look)
 
     if (subcmd == SCMD_READ) {
       if (!*arg)
-	send_to_char(ch, "Read what?\r\n");
+	send_to_char(ch, "Read whattt?\r\n");
       else
 	look_at_target(ch, arg);
       return;
@@ -705,12 +718,12 @@ ACMD(do_score)
   if (IS_NPC(ch))
     return;
 
+  send_to_char(ch, "You are %s, a level %d %s.\r\n",
+      GET_NAME(ch), GET_LEVEL(ch), pc_class_types[(int) GET_CLASS(ch)]);
   send_to_char(ch, "You are %d years old.\r\n", GET_AGE(ch));
 
   if (age(ch)->month == 0 && age(ch)->day == 0)
     send_to_char(ch, "  It's your birthday today.\r\n");
-  else
-    send_to_char(ch, "\r\n");
 
   send_to_char(ch, "You have %d(%d) hit, %d(%d) mana and %d(%d) movement points.\r\n",
 	  GET_HIT(ch), GET_MAX_HIT(ch), GET_MANA(ch), GET_MAX_MANA(ch),
@@ -732,8 +745,8 @@ ACMD(do_score)
      playing_time.day, playing_time.day == 1 ? "" : "s",
      playing_time.hours, playing_time.hours == 1 ? "" : "s");
 
-  send_to_char(ch, "This ranks you as %s %s (level %d).\r\n",
-	  GET_NAME(ch), GET_TITLE(ch), GET_LEVEL(ch));
+  send_to_char(ch, "Str: %d Dex: %d Int: %d Wis: %d Con: %d Cha: %d\r\n",
+      GET_STR(ch), GET_DEX(ch), GET_INT(ch), GET_WIS(ch), GET_CON(ch), GET_CHA(ch));
 
   switch (GET_POS(ch)) {
   case POS_DEAD:
@@ -1544,6 +1557,59 @@ ACMD(do_color)
   SET_BIT(PRF_FLAGS(ch), (PRF_COLOR_1 * (tp & 1)) | (PRF_COLOR_2 * (tp & 2) >> 1));
 
   send_to_char(ch, "Your %scolor%s is now %s.\r\n", CCRED(ch, C_SPR), CCNRM(ch, C_OFF), ctypes[tp]);
+}
+
+
+ACMD(do_option)
+{
+  char arg[MAX_INPUT_LENGTH];
+  char arg2[MAX_INPUT_LENGTH];
+  bool ansi_on = (COLOR_LEV(ch) == 3);
+
+  if (IS_NPC(ch))
+    return;
+
+  one_argument(argument, arg);
+  one_argument(argument, arg2);
+
+  if (!*arg) {
+    send_to_char(ch, "Usage: option ansi [on|off|toggle]\r\n");
+    send_to_char(ch, "Type options to see the available toggles.\r\n");
+    return;
+  }
+
+  if (!str_cmp(arg, "ansi")) {
+    if (!*arg2 || !str_cmp(arg2, "toggle")) {
+      if (ansi_on) {
+        REMOVE_BIT(PRF_FLAGS(ch), PRF_COLOR_1 | PRF_COLOR_2);
+        send_to_char(ch, "Ansi option is now OFF.\r\n");
+      } else {
+        SET_BIT(PRF_FLAGS(ch), PRF_COLOR_1 | PRF_COLOR_2);
+        send_to_char(ch, "Ansi option is now ON (complete color).\r\n");
+      }
+      return;
+    }
+
+    if (!str_cmp(arg2, "on") || !str_cmp(arg2, "complete")) {
+      SET_BIT(PRF_FLAGS(ch), PRF_COLOR_1 | PRF_COLOR_2);
+      send_to_char(ch, "Ansi option is now ON (complete color).\r\n");
+      return;
+    }
+    if (!str_cmp(arg2, "off")) {
+      REMOVE_BIT(PRF_FLAGS(ch), PRF_COLOR_1 | PRF_COLOR_2);
+      send_to_char(ch, "Ansi option is now OFF.\r\n");
+      return;
+    }
+    if (!str_cmp(arg2, "status")) {
+      send_to_char(ch, "Ansi option is currently %s.\r\n", ansi_on ? "ON" : "OFF");
+      return;
+    }
+
+    send_to_char(ch, "Usage: option ansi [on|off|toggle]\r\n");
+    return;
+  }
+
+  send_to_char(ch, "Unknown option '%s'. Available options: ansi\r\n", arg);
 }
 
 

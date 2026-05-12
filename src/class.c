@@ -50,6 +50,7 @@ const char *class_abbrevs[] = {
   "Cl",
   "Th",
   "Wa",
+  "Ra",
   "\n"
 };
 
@@ -59,6 +60,7 @@ const char *pc_class_types[] = {
   "Cleric",
   "Thief",
   "Warrior",
+  "Ranger",
   "\n"
 };
 
@@ -70,7 +72,8 @@ const char *class_menu =
 "  [C]leric\r\n"
 "  [T]hief\r\n"
 "  [W]arrior\r\n"
-"  [M]agic-user\r\n";
+"  [M]agic-user\r\n"
+"  [R]anger\r\n";
 
 
 
@@ -88,6 +91,7 @@ int parse_class(char arg)
   case 'c': return CLASS_CLERIC;
   case 'w': return CLASS_WARRIOR;
   case 't': return CLASS_THIEF;
+  case 'r': return CLASS_RANGER;
   default:  return CLASS_UNDEFINED;
   }
 }
@@ -142,11 +146,11 @@ bitvector_t find_class_bitvector(const char *arg)
 /* #define PRAC_TYPE		3  should it say 'spell' or 'skill'?	*/
 
 int prac_params[4][NUM_CLASSES] = {
-  /* MAG	CLE	THE	WAR */
-  { 95,		95,	85,	80	},	/* learned level */
-  { 100,	100,	12,	12	},	/* max per practice */
-  { 25,		25,	0,	0	},	/* min per practice */
-  { SPELL,	SPELL,	SKILL,	SKILL	},	/* prac name */
+  /* MAG	CLE	THE	WAR	RAN */
+  { 95,		95,	85,	80,	85	},	/* learned level */
+  { 100,	100,	12,	12,	12	},	/* max per practice */
+  { 25,		25,	0,	0,	0	},	/* min per practice */
+  { SPELL,	SPELL,	SKILL,	SKILL,	SKILL	},	/* prac name */
 };
 
 
@@ -168,6 +172,7 @@ struct guild_info_type guild_info[] = {
   { CLASS_CLERIC,	3004,	SCMD_NORTH	},
   { CLASS_THIEF,	3027,	SCMD_EAST	},
   { CLASS_WARRIOR,	3021,	SCMD_EAST	},
+  { CLASS_RANGER,	3021,	SCMD_EAST	},
 
 /* Brass Dragon */
   { -999 /* all */ ,	5065,	SCMD_WEST	},
@@ -1340,6 +1345,46 @@ int thaco(int class_num, int level)
     default:
       log("SYSERR: Missing level for thief thac0.");
     }
+  case CLASS_RANGER:
+    switch (level) {
+    case  0: return 100;
+    case  1: return  20;
+    case  2: return  20;
+    case  3: return  19;
+    case  4: return  19;
+    case  5: return  18;
+    case  6: return  18;
+    case  7: return  17;
+    case  8: return  17;
+    case  9: return  16;
+    case 10: return  16;
+    case 11: return  15;
+    case 12: return  15;
+    case 13: return  14;
+    case 14: return  14;
+    case 15: return  13;
+    case 16: return  13;
+    case 17: return  12;
+    case 18: return  12;
+    case 19: return  11;
+    case 20: return  11;
+    case 21: return  10;
+    case 22: return  10;
+    case 23: return   9;
+    case 24: return   9;
+    case 25: return   8;
+    case 26: return   8;
+    case 27: return   7;
+    case 28: return   7;
+    case 29: return   6;
+    case 30: return   6;
+    case 31: return   5;
+    case 32: return   5;
+    case 33: return   4;
+    case 34: return   4;
+    default:
+      log("SYSERR: Missing level for ranger thac0.");
+    }
   case CLASS_WARRIOR:
     switch (level) {
     case  0: return 100;
@@ -1453,6 +1498,14 @@ void roll_real_abils(struct char_data *ch)
     ch->real_abils.wis = table[3];
     ch->real_abils.intel = table[4];
     ch->real_abils.cha = table[5];
+    break;
+  case CLASS_RANGER:
+    ch->real_abils.dex = table[0];
+    ch->real_abils.str = table[1];
+    ch->real_abils.con = table[2];
+    ch->real_abils.intel = table[3];
+    ch->real_abils.wis = table[4];
+    ch->real_abils.cha = table[5];
     if (ch->real_abils.str == 18)
       ch->real_abils.str_add = rand_number(0, 100);
     break;
@@ -1549,6 +1602,12 @@ void advance_level(struct char_data *ch)
     add_mana = 0;
     add_move = rand_number(1, 3);
     break;
+
+  case CLASS_RANGER:
+    add_hp += rand_number(8, 14);
+    add_mana = 0;
+    add_move = rand_number(1, 3);
+    break;
   }
 
   ch->points.max_hit += MAX(1, add_hp);
@@ -1611,6 +1670,9 @@ int invalid_class(struct char_data *ch, struct obj_data *obj)
     return TRUE;
 
   if (OBJ_FLAGGED(obj, ITEM_ANTI_WARRIOR) && IS_WARRIOR(ch))
+    return TRUE;
+
+  if (OBJ_FLAGGED(obj, ITEM_ANTI_RANGER) && IS_RANGER(ch))
     return TRUE;
 
   if (OBJ_FLAGGED(obj, ITEM_ANTI_THIEF) && IS_THIEF(ch))
@@ -1696,6 +1758,12 @@ void init_spell_levels(void)
   spell_level(SKILL_RESCUE, CLASS_WARRIOR, 3);
   spell_level(SKILL_TRACK, CLASS_WARRIOR, 9);
   spell_level(SKILL_BASH, CLASS_WARRIOR, 12);
+
+  /* RANGERS */
+  spell_level(SKILL_BACKSTAB, CLASS_RANGER, 3);
+  spell_level(SKILL_BASH, CLASS_RANGER, 12);
+  spell_level(SKILL_TRACK, CLASS_RANGER, 6);
+  spell_level(SKILL_RESCUE, CLASS_RANGER, 3);
 }
 
 
@@ -1802,6 +1870,44 @@ int level_exp(int chclass, int level)
     break;
 
     case CLASS_THIEF:
+    switch (level) {
+      case  0: return 0;
+      case  1: return 1;
+      case  2: return 1250;
+      case  3: return 2500;
+      case  4: return 5000;
+      case  5: return 10000;
+      case  6: return 20000;
+      case  7: return 40000;
+      case  8: return 70000;
+      case  9: return 110000;
+      case 10: return 160000;
+      case 11: return 220000;
+      case 12: return 440000;
+      case 13: return 660000;
+      case 14: return 880000;
+      case 15: return 1100000;
+      case 16: return 1500000;
+      case 17: return 2000000;
+      case 18: return 2500000;
+      case 19: return 3000000;
+      case 20: return 3500000;
+      case 21: return 3650000;
+      case 22: return 3800000;
+      case 23: return 4100000;
+      case 24: return 4400000;
+      case 25: return 4700000;
+      case 26: return 5100000;
+      case 27: return 5500000;
+      case 28: return 5900000;
+      case 29: return 6300000;
+      case 30: return 6650000;
+      /* add new levels here */
+      case LVL_IMMORT: return 7000000;
+    }
+    break;
+
+    case CLASS_RANGER:
     switch (level) {
       case  0: return 0;
       case  1: return 1;
@@ -1991,6 +2097,36 @@ const char *title_male(int chclass, int level)
       case 18: return "the Killer";
       case 19: return "the Brigand";
       case 20: return "the Cut-Throat";
+      /* no one ever thought up these titles 21-30 */
+      case LVL_IMMORT: return "the Immortal Assasin";
+      case LVL_GOD: return "the Demi God of thieves";
+      case LVL_GRGOD: return "the God of thieves and tradesmen";
+      default: return "the Thief";
+    }
+    break;
+
+    case CLASS_RANGER:
+    switch (level) {
+      case  1: return "the Ranger1";
+      case  2: return "the Ranger2";
+      case  3: return "the Ranger3";
+      case  4: return "the Pick-Pocket";
+      case  5: return "the Sneak";
+      case  6: return "the Pincher";
+      case  7: return "the Cut-Purse";
+      case  8: return "the Snatcher";
+      case  9: return "the Sharper";
+      case 10: return "the Ranger10";
+      case 11: return "the Robber";
+      case 12: return "the Magsman";
+      case 13: return "the Highwayman";
+      case 14: return "the Burglar";
+      case 15: return "the Thief";
+      case 16: return "the Knifer";
+      case 17: return "the Quick-Blade";
+      case 18: return "the Killer";
+      case 19: return "the Brigand";
+      case 20: return "the Ranger 20";
       /* no one ever thought up these titles 21-30 */
       case LVL_IMMORT: return "the Immortal Assasin";
       case LVL_GOD: return "the Demi God of thieves";

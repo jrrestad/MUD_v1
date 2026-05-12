@@ -122,27 +122,54 @@ extern int prac_params[4][NUM_CLASSES];
 void list_skills(struct char_data *ch)
 {
   const char *overflow = "\r\n**OVERFLOW**\r\n";
-  int i, sortpos, nlen;
+  int i, sortpos, nlen, count = 0;
   size_t len = 0;
   char buf2[MAX_STRING_LENGTH];
 
-  if (!GET_PRACTICES(ch)) {
-    send_to_char(ch, "You have no practice sessions remaining.\r\n");
-    return;
-  }
-
-  len = snprintf(buf2, sizeof(buf2), "You have %d practice session%s remaining.\r\n"
-	"You know of the following %ss:\r\n", GET_PRACTICES(ch),
-	GET_PRACTICES(ch) == 1 ? "" : "s", SPLSKL(ch));
+  len = snprintf(buf2, sizeof(buf2), "You know of the following skills:\r\n");
   
   for (sortpos = 1; sortpos <= MAX_SKILLS; sortpos++) {
     i = spell_sort_info[sortpos];
-    if (GET_LEVEL(ch) >= spell_info[i].min_level[(int) GET_CLASS(ch)]) {
+    if (GET_LEVEL(ch) >= spell_info[i].min_level[(int) GET_CLASS(ch)] && spell_info[i].mana_max == 0 && GET_SKILL(ch, i) > 0) {
       nlen = snprintf(buf2 + len, sizeof(buf2) - len, "%-20s %s\r\n", spell_info[i].name, how_good(GET_SKILL(ch, i)));
       if (len + nlen >= sizeof(buf2) || nlen < 0)
         break;
       len += nlen;
+      count++;
     }
+  }
+  if (count == 0) {
+    send_to_char(ch, "You do not know any skills.\r\n");
+    return;
+  }
+  if (len >= sizeof(buf2))
+    strcpy(buf2 + sizeof(buf2) - strlen(overflow) - 1, overflow); /* strcpy: OK */
+
+  page_string(ch->desc, buf2, TRUE);
+}
+
+void list_spells(struct char_data *ch)
+{
+  const char *overflow = "\r\n**OVERFLOW**\r\n";
+  int i, sortpos, nlen, count = 0;
+  size_t len = 0;
+  char buf2[MAX_STRING_LENGTH];
+
+  len = snprintf(buf2, sizeof(buf2), "You know of the following spells:\r\n");
+  
+  for (sortpos = 1; sortpos <= MAX_SKILLS; sortpos++) {
+    i = spell_sort_info[sortpos];
+    if (GET_LEVEL(ch) >= spell_info[i].min_level[(int) GET_CLASS(ch)] && spell_info[i].mana_max > 0 && GET_SKILL(ch, i) > 0) {
+      nlen = snprintf(buf2 + len, sizeof(buf2) - len, "%-20s %s\r\n", spell_info[i].name, how_good(GET_SKILL(ch, i)));
+      if (len + nlen >= sizeof(buf2) || nlen < 0)
+        break;
+      len += nlen;
+      count++;
+    }
+  }
+  if (count == 0) {
+    send_to_char(ch, "You do not know any spells.\r\n");
+    return;
   }
   if (len >= sizeof(buf2))
     strcpy(buf2 + sizeof(buf2) - strlen(overflow) - 1, overflow); /* strcpy: OK */

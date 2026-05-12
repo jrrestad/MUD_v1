@@ -1,0 +1,20 @@
+# Compiled binaries
+bin/circle
+*.o
+
+# Logs
+log/*
+lib/plrmail
+lib/etc/syslog
+
+# Temporary/editor files
+*.swp
+*.tmp
+*~
+
+# VSCode
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db

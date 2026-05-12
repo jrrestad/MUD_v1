@@ -59,6 +59,7 @@
 #include "handler.h"
 #include "db.h"
 #include "house.h"
+#include "constants.h"
 
 #ifdef HAVE_ARPA_TELNET_H
 #include <arpa/telnet.h>
@@ -84,12 +85,14 @@ extern const char *DFLT_DIR;
 extern const char *DFLT_IP;
 extern const char *LOGNAME;
 extern int max_playing;
-extern int nameserver_is_slow;	/* see config.c */
-extern int auto_save;		/* see config.c */
-extern int autosave_time;	/* see config.c */
+extern int nameserver_is_slow;  /* see config.c */
+extern int auto_save;          /* see config.c */
+extern int autosave_time;      /* see config.c */
 extern int *cmd_sort_info;
 
-extern struct time_info_data time_info;		/* In db.c */
+extern int level_exp(int chclass, int level);
+
+extern struct time_info_data time_info;        /* In db.c */
 extern char *help;
 
 /* local globals */
@@ -1021,6 +1024,56 @@ char *make_prompt(struct descriptor_data *d)
 
     if (PRF_FLAGGED(d->character, PRF_DISPMOVE) && len < sizeof(prompt)) {
       count = snprintf(prompt + len, sizeof(prompt) - len, "%dV ", GET_MOVE(d->character));
+      if (count >= 0)
+        len += count;
+    }
+
+    if (len < sizeof(prompt)) {
+      count = snprintf(prompt + len, sizeof(prompt) - len, "%dG ", GET_GOLD(d->character));
+      if (count >= 0)
+        len += count;
+    }
+
+    if (len < sizeof(prompt) && GET_LEVEL(d->character) < LVL_IMMORT) {
+      int exp_to_next = level_exp(GET_CLASS(d->character), GET_LEVEL(d->character) + 1) - GET_EXP(d->character);
+      if (exp_to_next < 0)
+        exp_to_next = 0;
+
+      count = snprintf(prompt + len, sizeof(prompt) - len, "%dXP ", exp_to_next);
+      if (count >= 0)
+        len += count;
+    }
+
+    if (len < sizeof(prompt)) {
+      count = snprintf(prompt + len, sizeof(prompt) - len, "[");
+      if (count >= 0)
+        len += count;
+    }
+
+    if (len < sizeof(prompt)) {
+      int door, exits = 0;
+
+      for (door = 0; door < NUM_OF_DIRS && len < sizeof(prompt); door++) {
+        if (!EXIT(d->character, door) || EXIT(d->character, door)->to_room == NOWHERE)
+          continue;
+        if (EXIT_FLAGGED(EXIT(d->character, door), EX_CLOSED))
+          continue;
+
+        count = snprintf(prompt + len, sizeof(prompt) - len, "%c", UPPER(*dirs[door]));
+        if (count >= 0)
+          len += count;
+        exits++;
+      }
+
+      if (exits == 0 && len < sizeof(prompt)) {
+        count = snprintf(prompt + len, sizeof(prompt) - len, "None");
+        if (count >= 0)
+          len += count;
+      }
+    }
+
+    if (len < sizeof(prompt)) {
+      count = snprintf(prompt + len, sizeof(prompt) - len, "] ");
       if (count >= 0)
         len += count;
     }

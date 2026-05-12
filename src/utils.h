@@ -491,14 +491,10 @@ void	update_pos(struct char_data *victim);
 				(GET_CLASS(ch) == CLASS_THIEF))
 #define IS_WARRIOR(ch)		(!IS_NPC(ch) && \
 				(GET_CLASS(ch) == CLASS_WARRIOR))
-
+#define IS_RANGER(ch)		(!IS_NPC(ch) && \
+			(GET_CLASS(ch) == CLASS_RANGER))
 #define OUTSIDE(ch) (!ROOM_FLAGGED(IN_ROOM(ch), ROOM_INDOORS))
 
-
-/* OS compatibility ******************************************************/
-
-
-/* there could be some strange OS which doesn't have NULL... */
 #ifndef NULL
 #define NULL (void *)0
 #endif
@@ -508,7 +504,7 @@ void	update_pos(struct char_data *victim);
 #endif
 
 #if !defined(TRUE)
-#define TRUE  (!FALSE)
+#define TRUE 1
 #endif
 
 /* defines for fseek */

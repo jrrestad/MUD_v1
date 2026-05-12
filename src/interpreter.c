@@ -72,6 +72,7 @@ ACMD(do_ban);
 ACMD(do_bash);
 ACMD(do_cast);
 ACMD(do_color);
+ACMD(do_option);
 ACMD(do_commands);
 ACMD(do_consider);
 ACMD(do_credits);
@@ -127,6 +128,8 @@ ACMD(do_page);
 ACMD(do_poofset);
 ACMD(do_pour);
 ACMD(do_practice);
+ACMD(do_spells);
+ACMD(do_skills);
 ACMD(do_purge);
 ACMD(do_put);
 ACMD(do_qcomm);
@@ -246,6 +249,9 @@ cpp_extern const struct command_info cmd_info[] = {
   { "cls"      , POS_DEAD    , do_gen_ps   , 0, SCMD_CLEAR },
   { "consider" , POS_RESTING , do_consider , 0, 0 },
   { "color"    , POS_DEAD    , do_color    , 0, 0 },
+  { "option"   , POS_DEAD    , do_option   , 0, 0 },
+  { "opt"      , POS_DEAD    , do_option   , 0, 0 },
+  { "options"  , POS_DEAD    , do_toggle   , 0, 0 },
   { "comfort"  , POS_RESTING , do_action   , 0, 0 },
   { "comb"     , POS_RESTING , do_action   , 0, 0 },
   { "commands" , POS_DEAD    , do_commands , 0, SCMD_COMMANDS },
@@ -445,6 +451,8 @@ cpp_extern const struct command_info cmd_info[] = {
   { "sing"     , POS_RESTING , do_action   , 0, 0 },
   { "sip"      , POS_RESTING , do_drink    , 0, SCMD_SIP },
   { "sit"      , POS_RESTING , do_sit      , 0, 0 },
+  { "spells"   , POS_RESTING , do_spells   , 1, 0 },
+  { "skills"   , POS_RESTING , do_skills   , 1, 0 },
   { "skillset" , POS_SLEEPING, do_skillset , LVL_GRGOD, 0 },
   { "sleep"    , POS_SLEEPING, do_sleep    , 0, 0 },
   { "slap"     , POS_RESTING , do_action   , 0, 0 },

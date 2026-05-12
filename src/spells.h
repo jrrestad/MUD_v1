@@ -80,13 +80,13 @@
 #define SPELL_WORD_OF_RECALL         42 /* Reserved Skill[] DO NOT CHANGE */
 #define SPELL_REMOVE_POISON          43 /* Reserved Skill[] DO NOT CHANGE */
 #define SPELL_SENSE_LIFE             44 /* Reserved Skill[] DO NOT CHANGE */
-#define SPELL_ANIMATE_DEAD	     45 /* Reserved Skill[] DO NOT CHANGE */
-#define SPELL_DISPEL_GOOD	     46 /* Reserved Skill[] DO NOT CHANGE */
-#define SPELL_GROUP_ARMOR	     47 /* Reserved Skill[] DO NOT CHANGE */
-#define SPELL_GROUP_HEAL	     48 /* Reserved Skill[] DO NOT CHANGE */
-#define SPELL_GROUP_RECALL	     49 /* Reserved Skill[] DO NOT CHANGE */
-#define SPELL_INFRAVISION	     50 /* Reserved Skill[] DO NOT CHANGE */
-#define SPELL_WATERWALK		     51 /* Reserved Skill[] DO NOT CHANGE */
+#define SPELL_ANIMATE_DEAD	         45 /* Reserved Skill[] DO NOT CHANGE */
+#define SPELL_DISPEL_GOOD	           46 /* Reserved Skill[] DO NOT CHANGE */
+#define SPELL_GROUP_ARMOR	           47 /* Reserved Skill[] DO NOT CHANGE */
+#define SPELL_GROUP_HEAL	           48 /* Reserved Skill[] DO NOT CHANGE */
+#define SPELL_GROUP_RECALL	         49 /* Reserved Skill[] DO NOT CHANGE */
+#define SPELL_INFRAVISION	           50 /* Reserved Skill[] DO NOT CHANGE */
+#define SPELL_WATERWALK		           51 /* Reserved Skill[] DO NOT CHANGE */
 /* Insert new spells here, up to MAX_SPELLS */
 #define MAX_SPELLS		    130
 
@@ -100,7 +100,7 @@
 #define SKILL_RESCUE                137 /* Reserved Skill[] DO NOT CHANGE */
 #define SKILL_SNEAK                 138 /* Reserved Skill[] DO NOT CHANGE */
 #define SKILL_STEAL                 139 /* Reserved Skill[] DO NOT CHANGE */
-#define SKILL_TRACK		    140 /* Reserved Skill[] DO NOT CHANGE */
+#define SKILL_TRACK		              140 /* Reserved Skill[] DO NOT CHANGE */
 /* New skills may be added here up to MAX_SKILLS (200) */
 
 
