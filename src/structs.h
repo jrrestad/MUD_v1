@@ -200,7 +200,8 @@
 #define PRF_DISPHP	(1 << 4)  /* Display hit points in prompt	*/
 #define PRF_DISPMANA	(1 << 5)  /* Display mana points in prompt	*/
 #define PRF_DISPMOVE	(1 << 6)  /* Display move points in prompt	*/
-#define PRF_AUTOEXIT	(1 << 7)  /* Display exits in a room		*/
+#define PRF_DISPTARGET	(1 << 7) /* Display target hit points in prompt */
+#define PRF_AUTOEXIT	(1 << 8)  /* Display exits in a room		*/
 #define PRF_NOHASSLE	(1 << 8)  /* Aggr mobs won't attack		*/
 #define PRF_QUEST	(1 << 9)  /* On quest				*/
 #define PRF_SUMMONABLE	(1 << 10) /* Can be summoned			*/
@@ -488,7 +489,7 @@
 
 /* Variables for the output buffering system */
 #define MAX_SOCK_BUF            (12 * 1024) /* Size of kernel's sock buf   */
-#define MAX_PROMPT_LENGTH       96          /* Max length of prompt        */
+#define MAX_PROMPT_LENGTH       128          /* Max length of prompt        */
 #define GARBAGE_SPACE		32          /* Space for **OVERFLOW** etc  */
 #define SMALL_BUFSIZE		1024        /* Static output buffer size   */
 /* Max amount of output that can be buffered */

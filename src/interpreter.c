@@ -130,6 +130,7 @@ ACMD(do_pour);
 ACMD(do_practice);
 ACMD(do_spells);
 ACMD(do_skills);
+ACMD(do_punch);
 ACMD(do_purge);
 ACMD(do_put);
 ACMD(do_qcomm);
@@ -404,7 +405,7 @@ cpp_extern const struct command_info cmd_info[] = {
   { "practice" , POS_RESTING , do_practice , 1, 0 },
   { "pray"     , POS_SITTING , do_action   , 0, 0 },
   { "puke"     , POS_RESTING , do_action   , 0, 0 },
-  { "punch"    , POS_RESTING , do_action   , 0, 0 },
+  { "punch"    , POS_RESTING , do_punch   , 0, 0 },
   { "purr"     , POS_RESTING , do_action   , 0, 0 },
   { "purge"    , POS_DEAD    , do_purge    , LVL_GOD, 0 },
 
@@ -415,8 +416,8 @@ cpp_extern const struct command_info cmd_info[] = {
   { "quit"     , POS_DEAD    , do_quit     , 0, SCMD_QUIT },
   { "qsay"     , POS_RESTING , do_qcomm    , 0, SCMD_QSAY },
 
-  { "reply"    , POS_SLEEPING, do_reply    , 0, 0 },
   { "rest"     , POS_RESTING , do_rest     , 0, 0 },
+  { "reply"    , POS_SLEEPING, do_reply    , 0, 0 },
   { "read"     , POS_RESTING , do_look     , 0, SCMD_READ },
   { "reload"   , POS_DEAD    , do_reboot   , LVL_IMPL, 0 },
   { "recite"   , POS_RESTING , do_use      , 0, SCMD_RECITE },

@@ -1642,7 +1642,7 @@ ACMD(do_toggle)
 	  " Summon Protect: %-3s\r\n"
 
 	  "   Move Display: %-3s    "
-	  "   Compact Mode: %-3s    "
+	  "  Target Display: %-3s    "
 	  "       On Quest: %-3s\r\n"
 
 	  "   Mana Display: %-3s    "
@@ -1664,7 +1664,7 @@ ACMD(do_toggle)
 	  ONOFF(!PRF_FLAGGED(ch, PRF_SUMMONABLE)),
 
 	  ONOFF(PRF_FLAGGED(ch, PRF_DISPMOVE)),
-	  ONOFF(PRF_FLAGGED(ch, PRF_COMPACT)),
+	  ONOFF(PRF_FLAGGED(ch, PRF_DISPTARGET)),
 	  YESNO(PRF_FLAGGED(ch, PRF_QUEST)),
 
 	  ONOFF(PRF_FLAGGED(ch, PRF_DISPMANA)),

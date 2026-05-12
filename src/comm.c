@@ -55,6 +55,7 @@
 #include "structs.h"
 #include "utils.h"
 #include "comm.h"
+#include "screen.h"
 #include "interpreter.h"
 #include "handler.h"
 #include "db.h"
@@ -986,6 +987,15 @@ void echo_on(struct descriptor_data *d)
 }
 
 
+static const char *prompt_color(struct descriptor_data *d, int current, int maximum)
+{
+  if (maximum <= 0 || current * 100 < 33 * maximum)
+    return CCRED(d->character, C_NRM);
+  if (current * 100 < 75 * maximum)
+    return CCYEL(d->character, C_NRM);
+  return CCGRN(d->character, C_NRM);
+}
+
 char *make_prompt(struct descriptor_data *d)
 {
   static char prompt[MAX_PROMPT_LENGTH];
@@ -1011,19 +1021,19 @@ char *make_prompt(struct descriptor_data *d)
     }
 
     if (PRF_FLAGGED(d->character, PRF_DISPHP) && len < sizeof(prompt)) {
-      count = snprintf(prompt + len, sizeof(prompt) - len, "%dH ", GET_HIT(d->character));
+      count = snprintf(prompt + len, sizeof(prompt) - len, "%s%dH%s ", prompt_color(d, GET_HIT(d->character), GET_MAX_HIT(d->character)), GET_HIT(d->character), CCNRM(d->character, C_NRM));
       if (count >= 0)
         len += count;
     }
 
     if (PRF_FLAGGED(d->character, PRF_DISPMANA) && len < sizeof(prompt)) {
-      count = snprintf(prompt + len, sizeof(prompt) - len, "%dM ", GET_MANA(d->character));
+      count = snprintf(prompt + len, sizeof(prompt) - len, "%s%dM%s ", prompt_color(d, GET_MANA(d->character), GET_MAX_MANA(d->character)), GET_MANA(d->character), CCNRM(d->character, C_NRM));
       if (count >= 0)
         len += count;
     }
 
     if (PRF_FLAGGED(d->character, PRF_DISPMOVE) && len < sizeof(prompt)) {
-      count = snprintf(prompt + len, sizeof(prompt) - len, "%dV ", GET_MOVE(d->character));
+      count = snprintf(prompt + len, sizeof(prompt) - len, "%s%dV%s ", prompt_color(d, GET_MOVE(d->character), GET_MAX_MOVE(d->character)), GET_MOVE(d->character), CCNRM(d->character, C_NRM));
       if (count >= 0)
         len += count;
     }
@@ -1033,6 +1043,23 @@ char *make_prompt(struct descriptor_data *d)
       if (count >= 0)
         len += count;
     }
+    
+    if (PRF_FLAGGED(d->character, PRF_DISPTARGET) && len < sizeof(prompt)) {
+      struct char_data *target = FIGHTING(d->character);
+
+      if (target && IN_ROOM(target) == IN_ROOM(d->character)) {
+        count = snprintf(prompt + len, sizeof(prompt) - len, "[%s:%s%d%s] ", GET_NAME(d->character), prompt_color(d, GET_HIT(d->character), GET_MAX_HIT(d->character)), GET_HIT(d->character), CCNRM(d->character, C_NRM));
+        if (count >= 0)
+          len += count;
+
+        if (len < sizeof(prompt)) {
+          count = snprintf(prompt + len, sizeof(prompt) - len, "[%s:%s%d%s] ", GET_NAME(target), prompt_color(d, GET_HIT(target), GET_MAX_HIT(target)), GET_HIT(target), CCNRM(d->character, C_NRM));
+          if (count >= 0)
+            len += count;
+        }
+      }
+    }
+
 
     if (len < sizeof(prompt) && GET_LEVEL(d->character) < LVL_IMMORT) {
       int exp_to_next = level_exp(GET_CLASS(d->character), GET_LEVEL(d->character) + 1) - GET_EXP(d->character);
@@ -1045,7 +1072,7 @@ char *make_prompt(struct descriptor_data *d)
     }
 
     if (len < sizeof(prompt)) {
-      count = snprintf(prompt + len, sizeof(prompt) - len, "[");
+      count = snprintf(prompt + len, sizeof(prompt) - len, "Exits:");
       if (count >= 0)
         len += count;
     }
@@ -1073,7 +1100,7 @@ char *make_prompt(struct descriptor_data *d)
     }
 
     if (len < sizeof(prompt)) {
-      count = snprintf(prompt + len, sizeof(prompt) - len, "] ");
+      count = snprintf(prompt + len, sizeof(prompt) - len, "");
       if (count >= 0)
         len += count;
     }

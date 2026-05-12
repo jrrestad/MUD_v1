@@ -435,7 +435,7 @@ ACMD(do_kick)
     }
   }
   if (vict == ch) {
-    send_to_char(ch, "Aren't we funny today...\r\n");
+    send_to_char(ch, "You kick yourself in the ass.\r\n");
     return;
   }
   /* 101% is a complete failure */
@@ -447,5 +447,43 @@ ACMD(do_kick)
   } else
     damage(ch, vict, GET_LEVEL(ch) / 2, SKILL_KICK);
 
-  WAIT_STATE(ch, PULSE_VIOLENCE * 3);
+  WAIT_STATE(ch, PULSE_VIOLENCE * 1);
+}
+
+ACMD(do_punch)
+{
+  char arg[MAX_INPUT_LENGTH];
+  struct char_data *vict;
+  int percent, prob;
+
+  one_argument(argument, arg);
+
+  if (IS_NPC(ch) || !GET_SKILL(ch, SKILL_PUNCH)) {
+    send_to_char(ch, "Huh?!\r\n");
+    return;
+  }
+
+  if (!(vict = get_char_vis(ch, arg, NULL, FIND_CHAR_ROOM))) {
+    if (FIGHTING(ch) && IN_ROOM(ch) == IN_ROOM(FIGHTING(ch)))
+      vict = FIGHTING(ch);
+    else {
+      send_to_char(ch, "Punch who?\r\n");
+      return;
+    }
+  }
+
+  if (vict == ch) {
+    send_to_char(ch, "Punch yourself? Really?\r\n");
+    return;
+  }
+
+  percent = rand_number(1, 101);
+  prob = GET_SKILL(ch, SKILL_PUNCH);
+
+  if (percent > prob)
+    damage(ch, vict, 0, SKILL_PUNCH);
+  else
+    damage(ch, vict, dice(2, 5), SKILL_PUNCH);
+
+  WAIT_STATE(ch, PULSE_VIOLENCE * 1);
 }

@@ -1747,6 +1747,7 @@ void init_spell_levels(void)
 
   /* THIEVES */
   spell_level(SKILL_SNEAK, CLASS_THIEF, 1);
+  spell_level(SKILL_PUNCH, CLASS_THIEF, 1);
   spell_level(SKILL_PICK_LOCK, CLASS_THIEF, 2);
   spell_level(SKILL_BACKSTAB, CLASS_THIEF, 3);
   spell_level(SKILL_STEAL, CLASS_THIEF, 4);
@@ -1755,6 +1756,7 @@ void init_spell_levels(void)
 
   /* WARRIORS */
   spell_level(SKILL_KICK, CLASS_WARRIOR, 1);
+  spell_level(SKILL_PUNCH, CLASS_WARRIOR, 1);
   spell_level(SKILL_RESCUE, CLASS_WARRIOR, 3);
   spell_level(SKILL_TRACK, CLASS_WARRIOR, 9);
   spell_level(SKILL_BASH, CLASS_WARRIOR, 12);
